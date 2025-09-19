@@ -1,0 +1,121 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Calculadora de Frete - Versão 2</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f9f9f9; color: #333; }
+        h1, h2 { color: #2c3e50; }
+        .container { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 30px; }
+        label { display: block; margin-top: 10px; font-weight: bold; }
+        input { padding: 8px; margin-top: 5px; width: 100%; max-width: 300px; }
+        button { margin-top: 15px; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        button:hover { opacity: 0.9; }
+        .btn-calc { background: #3498db; color: white; }
+        .btn-table { background: #27ae60; color: white; }
+        .result, .table { margin-top: 20px; padding: 15px; border-radius: 5px; }
+        .result { background: #ecf0f1; }
+        table { width: 100%; max-width: 500px; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ccc; padding: 10px; text-align: center; }
+        th { background: #f0f0f0; }
+        .nota { font-size: 0.9em; margin-top: 10px; color: #555; }
+    </style>
+</head>
+<body>
+    <h1>🚚 Calculadora de Frete - Versão 2</h1>
+
+    <div class="container">
+        <h2>🔹 Calculadora de Frete</h2>
+        <label for="distancia">Distância (km):</label>
+        <input type="number" id="distancia" placeholder="Ex: 100">
+
+        <label for="valor">Valor do frete (R$):</label>
+        <input type="number" id="valor" placeholder="Ex: 250">
+
+        <button class="btn-calc" onclick="calcularFrete()">Calcular</button>
+
+        <div class="result" id="resultado"></div>
+
+        <p class="nota">📌 Nota: Preencha a distância percorrida e o valor do frete para saber se o preço compensa,
+        considerando um custo de <b>R$ 1,54/km</b>.</p>
+    </div>
+
+    <div class="container">
+        <h2>🔹 Tabela de Valores Sugeridos</h2>
+        <label for="distanciaTabela">Distância (km):</label>
+        <input type="number" id="distanciaTabela" placeholder="Ex: 200">
+
+        <button class="btn-table" onclick="gerarTabela()">Gerar Tabela</button>
+
+        <div class="table" id="tabelaResultados"></div>
+
+        <p class="nota">📌 Nota: Informe apenas a distância. A tabela sugere valores mínimos a cobrar para que o frete
+        não fique no prejuízo, partindo da categoria <b>Margem baixa</b>.</p>
+    </div>
+
+    <script>
+        function calcularFrete() {
+            const distancia = parseFloat(document.getElementById("distancia").value);
+            const valor = parseFloat(document.getElementById("valor").value);
+            const custoPorKm = 1.54;
+
+            if (isNaN(distancia) || isNaN(valor)) {
+                document.getElementById("resultado").innerHTML = "⚠️ Preencha todos os campos corretamente.";
+                return;
+            }
+
+            const custoTotal = distancia * custoPorKm;
+            const lucro = valor - custoTotal;
+            const precoPorKm = valor / distancia;
+
+            let avaliacao = "";
+            if (precoPorKm < custoPorKm) {
+                avaliacao = "❌ Prejuízo";
+            } else if (precoPorKm <= 1.80) {
+                avaliacao = "⚠️ Margem baixa";
+            } else if (precoPorKm <= 2.20) {
+                avaliacao = "🙂 Bom";
+            } else if (precoPorKm <= 3.00) {
+                avaliacao = "✅ Muito bom";
+            } else {
+                avaliacao = "🚀 Excelente";
+            }
+
+            document.getElementById("resultado").innerHTML = `
+                <b>Distância:</b> ${distancia.toFixed(2)} km<br>
+                <b>Valor:</b> R$ ${valor.toFixed(2)}<br>
+                <b>Custo total:</b> R$ ${custoTotal.toFixed(2)}<br>
+                <b>Lucro:</b> R$ ${lucro.toFixed(2)}<br>
+                <b>Preço/km:</b> R$ ${precoPorKm.toFixed(2)} → <b>${avaliacao}</b>
+            `;
+        }
+
+        function gerarTabela() {
+            const distancia = parseFloat(document.getElementById("distanciaTabela").value);
+            if (isNaN(distancia)) {
+                document.getElementById("tabelaResultados").innerHTML = "⚠️ Informe a distância.";
+                return;
+            }
+
+            const categorias = [
+                { nome: "⚠️ Margem baixa (1,55 – 1,80)", min: 1.55, max: 1.80 },
+                { nome: "🙂 Bom (1,81 – 2,20)", min: 1.81, max: 2.20 },
+                { nome: "✅ Muito bom (2,21 – 3,00)", min: 2.21, max: 3.00 },
+                { nome: "🚀 Excelente (>3,00)", min: 3.01, max: null }
+            ];
+
+            let tabela = "<table><tr><th>Categoria</th><th>Faixa de Valores (R$)</th></tr>";
+
+            categorias.forEach(cat => {
+                const minValor = (distancia * cat.min).toFixed(2);
+                const maxValor = cat.max ? (distancia * cat.max).toFixed(2) : "∞";
+                tabela += `<tr><td>${cat.nome}</td><td>${minValor} – ${maxValor}</td></tr>`;
+            });
+
+            tabela += "</table>";
+            document.getElementById("tabelaResultados").innerHTML = tabela;
+        }
+    </script>
+</body>
+</html>
