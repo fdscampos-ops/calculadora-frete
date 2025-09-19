@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Frete</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f4f9; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+    .container { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 340px; text-align: center; }
+    input { width: 90%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; }
+    button { padding: 10px 20px; margin-top: 10px; border: none; border-radius: 8px; background: #007bff; color: white; font-size: 1rem; cursor: pointer; }
+    button:hover { background: #0056b3; }
+    .resultado { margin-top: 15px; font-size: 1.1rem; font-weight: bold; }
+    .prejuizo { color: red; }
+    .baixo { color: orange; }
+    .bom { color: #007bff; }
+    .muito-bom { color: green; }
+    .excelente { color: purple; }
+    .nota { margin-top: 20px; font-size: 0.9rem; color: #333; background: #f0f0f0; padding: 10px; border-radius: 8px; text-align: left; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Calculadora de Frete</h2>
+    <input type="number" id="distancia" placeholder="Distância total (km)">
+    <input type="number" id="valor" placeholder="Valor do frete (R$)">
+    <button onclick="calcular()">Calcular</button>
+    <div id="resultado" class="resultado"></div>
+
+    <div class="nota">
+      <b>Como usar:</b><br>
+      ➡️ Digite a <b>distância total</b> em quilômetros (já somando ida e volta, se for voltar vazio).<br>
+      ➡️ Digite o <b>valor pago pelo frete</b> em reais.<br>
+      ➡️ Clique em <b>Calcular</b>.<br><br>
+      <b>Como interpretar:</b><br>
+      • ❌ Prejuízo → valor recebido não cobre o custo.<br>
+      • ⚠️ Margem baixa → lucro muito pequeno, atenção.<br>
+      • 🙂 Bom → frete compensa, lucro razoável.<br>
+      • ✅ Muito bom → ótimo frete, bom retorno.<br>
+      • 🚀 Excelente → frete altamente lucrativo.
+    </div>
+  </div>
+
+  <script>
+    function calcular() {
+      const custoKm = 1.54; // custo fixo informado por você
+      let distancia = parseFloat(document.getElementById('distancia').value);
+      let valor = parseFloat(document.getElementById('valor').value);
+
+      if (isNaN(distancia) || isNaN(valor) || distancia <= 0) {
+        document.getElementById('resultado').innerHTML = "⚠️ Informe valores válidos.";
+        return;
+      }
+
+      let custoTotal = distancia * custoKm;
+      let lucro = valor - custoTotal;
+      let precoKm = valor / distancia;
+      let status = "";
+      let classe = "";
+
+      if (precoKm <= custoKm) { status = "❌ Prejuízo"; classe = "prejuizo"; }
+      else if (precoKm <= 1.80) { status = "⚠️ Margem baixa"; classe = "baixo"; }
+      else if (precoKm <= 2.20) { status = "🙂 Bom"; classe = "bom"; }
+      else if (precoKm <= 3.00) { status = "✅ Muito bom"; classe = "muito-bom"; }
+      else { status = "🚀 Excelente"; classe = "excelente"; }
+
+      document.getElementById('resultado').innerHTML = `
+        Distância: <b>${distancia.toFixed(2)} km</b><br>
+        Valor: <b>R$ ${valor.toFixed(2)}</b><br>
+        Custo: <b>R$ ${custoTotal.toFixed(2)}</b><br>
+        Lucro: <b>R$ ${lucro.toFixed(2)}</b><br>
+        Receita/km: <b>R$ ${precoKm.toFixed(2)}</b><br>
+        <span class="${classe}">${status}</span>
+      `;
+    }
+  </script>
+</body>
+</html>
