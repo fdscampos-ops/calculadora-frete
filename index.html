@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Calculadora de Frete - Versão 3.2</title>
+    <title>Calculadora de Frete - Versão 3.3</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -28,6 +28,16 @@
             font-size: 2.5em;
             font-weight: 300;
             margin-bottom: 30px;
+            display: flex; /* Para alinhar a imagem e o texto */
+            flex-direction: column; /* Para a imagem ficar acima do texto */
+            align-items: center; /* Centralizar horizontalmente */
+            gap: 10px; /* Espaçamento entre a imagem e o texto */
+        }
+
+        h1 img {
+            max-width: 150px; /* Tamanho máximo da imagem */
+            height: auto; /* Mantém a proporção */
+            display: block; /* Garante que não haja espaço extra abaixo da imagem */
         }
 
         h2 {
@@ -135,139 +145,5 @@
 </head>
 <body>
     <div class="container">
-        <h1>🚚 Calculadora de Frete</h1>
-        
-        <h2>🔹 Calcular Lucro do Frete</h2>
-        <label for="distancia">Distância Total (km):</label>
-        <input type="number" id="distancia" placeholder="Ex: 32.2">
-
-        <label for="valor">Valor do frete (R$):</label>
-        <input type="number" id="valor" placeholder="Ex: 63.00">
-
-        <label for="comissao">Comissão do App (%):</label>
-        <input type="number" id="comissao" placeholder="Ex: 10">
-
-        <button class="btn-calc" id="btnCalcular">Calcular</button>
-
-        <div class="result" id="resultado"></div>
-        
-        <div id="tabelaPrejuizo"></div>
-
-        <p class="nota">📌 Nota: Preencha a distância percorrida (incluindo ida e volta), o valor bruto do frete e a comissão do aplicativo para saber se o preço compensa, considerando o seu custo atual de <b>R$ 2,28/km</b>.</p>
-    </div>
-
-    <div class="container">
-        <h2>🔹 Tabela de Preços Sugeridos</h2>
-        <label for="distanciaTabela">Distância (km):</label>
-        <input type="number" id="distanciaTabela" placeholder="Ex: 16">
-
-        <button class="btn-table" id="btnGerarTabela">Gerar Tabela</button>
-
-        <div class="table" id="tabelaResultados"></div>
-
-        <p class="nota">📌 Nota: Informe apenas a distância total da viagem (ida e volta). A tabela sugere valores mínimos a cobrar para que o frete não fique no prejuízo, partindo de uma margem baixa.</p>
-    </div>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-
-            const btnCalcular = document.getElementById('btnCalcular');
-            const btnGerarTabela = document.getElementById('btnGerarTabela');
-
-            /**
-             * Função reutilizável para criar a tabela de preços.
-             * @param {number} distancia - A distância para calcular os preços.
-             * @returns {string} - O HTML da tabela gerada.
-             */
-            function criarTabelaDePrecos(distancia) {
-                if (isNaN(distancia) || distancia <= 0) {
-                    return ""; // Retorna vazio se a distância for inválida
-                }
-
-                const categorias = [
-                    { nome: "⚠️ Margem baixa (2,29 – 2,50)", min: 2.29, max: 2.50 },
-                    { nome: "🙂 Bom (2,51 – 3,00)", min: 2.51, max: 3.00 },
-                    { nome: "✅ Muito bom (3,01 – 4,00)", min: 3.01, max: 4.00 },
-                    { nome: "🚀 Excelente (>4,00)", min: 4.01, max: null }
-                ];
-
-                let tabela = '<div class="table">';
-                tabela += "<table><thead><tr><th>Categoria</th><th>Faixa de Valores (R$)</th></tr></thead><tbody>";
-
-                categorias.forEach(cat => {
-                    const minValor = (distancia * cat.min).toFixed(2);
-                    const maxValor = cat.max ? (distancia * cat.max).toFixed(2) : "∞";
-                    tabela += `<tr><td>${cat.nome}</td><td>${minValor} – ${maxValor}</td></tr>`;
-                });
-
-                tabela += "</tbody></table></div>";
-                return tabela;
-            }
-
-            // Evento para o botão de CALCULAR
-            btnCalcular.addEventListener('click', () => {
-                const distancia = parseFloat(document.getElementById("distancia").value);
-                const valorBruto = parseFloat(document.getElementById("valor").value);
-                const comissao = parseFloat(document.getElementById("comissao").value) / 100 || 0;
-                const custoPorKm = 2.28;
-
-                const resultadoDiv = document.getElementById("resultado");
-                const tabelaPrejuizoDiv = document.getElementById("tabelaPrejuizo");
-
-                // Limpa a tabela de sugestão a cada novo cálculo
-                tabelaPrejuizoDiv.innerHTML = "";
-
-                if (isNaN(distancia) || isNaN(valorBruto)) {
-                    resultadoDiv.innerHTML = "⚠️ Preencha os campos de distância e valor corretamente.";
-                    return;
-                }
-
-                const valorLiquido = valorBruto * (1 - comissao);
-                const custoTotal = distancia * custoPorKm;
-                const lucro = valorLiquido - custoTotal;
-                const precoPorKm = valorLiquido / distancia;
-
-                let avaliacao = "";
-                if (lucro < 0) {
-                    avaliacao = "❌ Prejuízo";
-                    // Se deu prejuízo, cria e exibe a tabela de sugestões
-                    const tabelaHTML = criarTabelaDePrecos(distancia);
-                    tabelaPrejuizoDiv.innerHTML = `<h3>Valores sugeridos para esta distância:</h3>` + tabelaHTML;
-                } else if (precoPorKm <= 2.50) {
-                    avaliacao = "⚠️ Margem baixa";
-                } else if (precoPorKm <= 3.00) {
-                    avaliacao = "🙂 Bom";
-                } else if (precoPorKm <= 4.00) {
-                    avaliacao = "✅ Muito bom";
-                } else {
-                    avaliacao = "🚀 Excelente";
-                }
-
-                resultadoDiv.innerHTML = `
-                    <b>Distância:</b> ${distancia.toFixed(2)} km<br>
-                    <b>Valor Bruto:</b> R$ ${valorBruto.toFixed(2)}<br>
-                    <b>Comissão:</b> ${comissao * 100}%<br>
-                    <b>Valor Líquido:</b> R$ ${valorLiquido.toFixed(2)}<br>
-                    <b>Custo total:</b> R$ ${custoTotal.toFixed(2)}<br>
-                    <b>Lucro:</b> R$ ${lucro.toFixed(2)}<br>
-                    <b>Preço/km:</b> R$ ${precoPorKm.toFixed(2)} → <b>${avaliacao}</b>
-                `;
-            });
-
-            // Evento para o botão de GERAR TABELA (no segundo bloco)
-            btnGerarTabela.addEventListener('click', () => {
-                const distancia = parseFloat(document.getElementById("distanciaTabela").value);
-                const tabelaResultadosDiv = document.getElementById("tabelaResultados");
-
-                if (isNaN(distancia)) {
-                    tabelaResultadosDiv.innerHTML = "⚠️ Informe a distância.";
-                    return;
-                }
-                
-                // Reutiliza a função para gerar a tabela
-                tabelaResultadosDiv.innerHTML = criarTabelaDePrecos(distancia);
-            });
-        });
-    </script>
-</body>
-</html>
+        <h1>
+            <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQ
