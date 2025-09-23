@@ -1,78 +1,326 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Calculadora de Frete</title>
-  <style>
-    body { font-family: Arial, sans-serif; background: #f4f4f9; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-    .container { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 340px; text-align: center; }
-    input { width: 90%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; }
-    button { padding: 10px 20px; margin-top: 10px; border: none; border-radius: 8px; background: #007bff; color: white; font-size: 1rem; cursor: pointer; }
-    button:hover { background: #0056b3; }
-    .resultado { margin-top: 15px; font-size: 1.1rem; font-weight: bold; }
-    .prejuizo { color: red; }
-    .baixo { color: orange; }
-    .bom { color: #007bff; }
-    .muito-bom { color: green; }
-    .excelente { color: purple; }
-    .nota { margin-top: 20px; font-size: 0.9rem; color: #333; background: #f0f0f0; padding: 10px; border-radius: 8px; text-align: left; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Frete - Versão 4.0</title>
+    <style>
+        :root {
+            --bg-color: #f0f4f8;
+            --container-bg: #ffffff;
+            --text-color: #34495e;
+            --header-color: #2c3e50;
+            --border-color: #dfe4ea;
+            --primary-color: #3498db;
+            --secondary-color: #2ecc71;
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+            --shadow-color: rgba(0, 0, 0, 0.08);
+            --font-family: 'Segoe UI', 'Roboto', sans-serif;
+        }
+
+        body.dark-mode {
+            --bg-color: #2c3e50;
+            --container-bg: #34495e;
+            --text-color: #ecf0f1;
+            --header-color: #ffffff;
+            --border-color: #4a627a;
+            --shadow-color: rgba(0, 0, 0, 0.2);
+        }
+
+        body {
+            font-family: var(--font-family);
+            margin: 0;
+            padding: 20px;
+            background: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 0 auto 30px;
+            background: var(--container-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px var(--shadow-color);
+            transition: background-color 0.3s;
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: var(--header-color);
+            font-weight: 400;
+            margin-bottom: 25px;
+        }
+        
+        h1 { font-size: 2.2em; }
+        h2 { font-size: 1.5em; border-bottom: 2px solid var(--border-color); padding-bottom: 10px; }
+
+        label {
+            display: block;
+            margin-top: 20px;
+            font-weight: 600;
+        }
+
+        input[type="number"] {
+            padding: 12px;
+            margin-top: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-color);
+            color: var(--text-color);
+            transition: border-color 0.3s, background-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        button {
+            flex-grow: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .btn-calc { background: var(--primary-color); color: white; }
+        .btn-table { background: var(--secondary-color); color: white; }
+        .btn-clear { background: #95a5a6; color: white; }
+
+        .result, .table {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 8px;
+            background: var(--bg-color);
+            border-left: 5px solid var(--primary-color);
+        }
+        
+        .result p { margin: 8px 0; }
+        .lucro { color: var(--secondary-color); font-weight: bold; }
+        .prejuizo { color: var(--danger-color); font-weight: bold; }
+        .neutro { color: var(--warning-color); font-weight: bold; }
+
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background: var(--container-bg);
+            font-weight: 600;
+        }
+
+        .nota {
+            font-size: 0.9em;
+            margin-top: 20px;
+            color: #7f8c8d;
+            border-left: 4px solid #bdc3c7;
+            padding-left: 15px;
+            background-color: var(--bg-color);
+            padding: 10px 15px;
+            border-radius: 5px;
+        }
+        
+        /* Theme Switcher */
+        .theme-switcher {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+        }
+        .theme-switcher span { margin: 0 5px; }
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--primary-color); }
+        input:checked + .slider:before { transform: translateX(26px); }
+
+    </style>
 </head>
 <body>
-  <div class="container">
-    <h2>Calculadora de Frete</h2>
-    <input type="number" id="distancia" placeholder="Distância total (km)">
-    <input type="number" id="valor" placeholder="Valor do frete (R$)">
-    <button onclick="calcular()">Calcular</button>
-    <div id="resultado" class="resultado"></div>
 
-    <div class="nota">
-      <b>Como usar:</b><br>
-      ➡️ Digite a <b>distância total</b> em quilômetros (já somando ida e volta, se for voltar vazio).<br>
-      ➡️ Digite o <b>valor pago pelo frete</b> em reais.<br>
-      ➡️ Clique em <b>Calcular</b>.<br><br>
-      <b>Como interpretar:</b><br>
-      • ❌ Prejuízo → valor recebido não cobre o custo.<br>
-      • ⚠️ Margem baixa → lucro muito pequeno, atenção.<br>
-      • 🙂 Bom → frete compensa, lucro razoável.<br>
-      • ✅ Muito bom → ótimo frete, bom retorno.<br>
-      • 🚀 Excelente → frete altamente lucrativo.
+    <div class="theme-switcher">
+        <span>☀️</span>
+        <label class="switch">
+            <input type="checkbox" id="themeToggle">
+            <span class="slider"></span>
+        </label>
+        <span>🌙</span>
     </div>
-  </div>
 
-  <script>
-    function calcular() {
-      const custoKm = 1.54; // custo fixo informado por você
-      let distancia = parseFloat(document.getElementById('distancia').value);
-      let valor = parseFloat(document.getElementById('valor').value);
+    <div class="container">
+        <h1>🚚 Calculadora de Frete</h1>
+        
+        <h2>🔹 Analisar Lucro do Frete</h2>
 
-      if (isNaN(distancia) || isNaN(valor) || distancia <= 0) {
-        document.getElementById('resultado').innerHTML = "⚠️ Informe valores válidos.";
-        return;
-      }
+        <label for="custoKm">Seu Custo por KM (R$):</label>
+        <input type="number" id="custoKm" placeholder="Ex: 2.28" step="0.01">
 
-      let custoTotal = distancia * custoKm;
-      let lucro = valor - custoTotal;
-      let precoKm = valor / distancia;
-      let status = "";
-      let classe = "";
+        <label for="distancia">Distância Total (km):</label>
+        <input type="number" id="distancia" placeholder="Ex: 32.2" step="0.1">
 
-      if (precoKm <= custoKm) { status = "❌ Prejuízo"; classe = "prejuizo"; }
-      else if (precoKm <= 1.80) { status = "⚠️ Margem baixa"; classe = "baixo"; }
-      else if (precoKm <= 2.20) { status = "🙂 Bom"; classe = "bom"; }
-      else if (precoKm <= 3.00) { status = "✅ Muito bom"; classe = "muito-bom"; }
-      else { status = "🚀 Excelente"; classe = "excelente"; }
+        <label for="valor">Valor do frete (R$):</label>
+        <input type="number" id="valor" placeholder="Ex: 63.00" step="0.01">
 
-      document.getElementById('resultado').innerHTML = `
-        Distância: <b>${distancia.toFixed(2)} km</b><br>
-        Valor: <b>R$ ${valor.toFixed(2)}</b><br>
-        Custo: <b>R$ ${custoTotal.toFixed(2)}</b><br>
-        Lucro: <b>R$ ${lucro.toFixed(2)}</b><br>
-        Receita/km: <b>R$ ${precoKm.toFixed(2)}</b><br>
-        <span class="${classe}">${status}</span>
-      `;
-    }
-  </script>
-</body>
-</html>
+        <label for="comissao">Comissão do App (%):</label>
+        <input type="number" id="comissao" placeholder="Ex: 10 (opcional)" step="1">
+        
+        <div class="button-group">
+            <button class="btn-calc" id="btnCalcular">Calcular</button>
+            <button class="btn-clear" id="btnLimpar">Limpar</button>
+        </div>
+
+        <div class="result" id="resultado"></div>
+    </div>
+
+    <div class="container">
+        <h2>🔹 Tabela de Preços Sugeridos</h2>
+        <label for="distanciaTabela">Distância da Viagem (km):</label>
+        <input type="number" id="distanciaTabela" placeholder="Distância total (ida e volta)">
+
+        <button class="btn-table" id="btnGerarTabela">Gerar Tabela</button>
+
+        <div class="table" id="tabelaResultados"></div>
+
+        <p class="nota">📌 Use o seu custo por KM definido acima para gerar uma tabela de preços justos para a distância informada.</p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Elementos da UI
+            const custoKmInput = document.getElementById("custoKm");
+            const distanciaInput = document.getElementById("distancia");
+            const valorInput = document.getElementById("valor");
+            const comissaoInput = document.getElementById("comissao");
+            const distanciaTabelaInput = document.getElementById("distanciaTabela");
+            
+            const btnCalcular = document.getElementById("btnCalcular");
+            const btnLimpar = document.getElementById("btnLimpar");
+            const btnGerarTabela = document.getElementById("btnGerarTabela");
+            
+            const resultadoDiv = document.getElementById("resultado");
+            const tabelaResultadosDiv = document.getElementById("tabelaResultados");
+            
+            const themeToggle = document.getElementById('themeToggle');
+
+            // --- Funções de Lógica ---
+
+            function calcularFrete() {
+                const custoPorKm = parseFloat(custoKmInput.value) || 0;
+                const distancia = parseFloat(distanciaInput.value);
+                const valorBruto = parseFloat(valorInput.value);
+                const comissao = parseFloat(comissaoInput.value) / 100 || 0;
+
+                if (custoPorKm <= 0 || isNaN(distancia) || isNaN(valorBruto)) {
+                    resultadoDiv.innerHTML = "<p>⚠️ Preencha o <b>custo por km</b>, a <b>distância</b> e o <b>valor do frete</b>.</p>";
+                    return;
+                }
+
+                salvarConfiguracoes(); // Salva o custo/km
+                
+                const valorLiquido = valorBruto * (1 - comissao);
+                const custoTotal = distancia * custoPorKm;
+                const lucro = valorLiquido - custoTotal;
+                const precoPorKm = valorLiquido / distancia;
+
+                let avaliacao = "";
+                let lucroClass = "";
+
+                if (lucro < 0) {
+                    lucroClass = "prejuizo";
+                    avaliacao = `❌ Prejuízo (Abaixo do seu custo de R$ ${custoPorKm.toFixed(2)}/km)`;
+                } else if (precoPorKm <= custoPorKm * 1.15) { // Até 15% acima do custo
+                    lucroClass = "neutro";
+                    avaliacao = "⚠️ Margem baixa";
+                } else if (precoPorKm <= custoPorKm * 1.5) { // Até 50% acima do custo
+                    lucroClass = "lucro";
+                    avaliacao = "🙂 Bom";
+                } else if (precoPorKm <= custoPorKm * 2) { // Até 100% acima do custo
+                    lucroClass = "lucro";
+                    avaliacao = "✅ Muito bom";
+                } else {
+                    lucroClass = "lucro";
+                    avaliacao = "🚀 Excelente";
+                }
+
+                resultadoDiv.innerHTML = `
+                    <p><b>Valor Líquido:</b> R$ ${valorLiquido.toFixed(2)}</p>
+                    <p><b>Custo total da viagem:</b> R$ ${custoTotal.toFixed(2)}</p>
+                    <p><b>Preço recebido por km:</b> R$ ${precoPorKm.toFixed(2)}</p>
+                    <hr>
+                    <p><b>Lucro/Prejuízo: <span class="${lucroClass}">R$ ${lucro.toFixed(2)}</span></b></p>
+                    <p><b>Avaliação:</b> ${avaliacao}</p>
+                `;
+            }
+
+            function gerarTabela() {
+                const distancia = parseFloat(distanciaTabelaInput.value);
+                const custoPorKm = parseFloat(custoKmInput.value) || 0;
+
+                if (isNaN(distancia) || custoPorKm <= 0) {
+                    tabelaResultadosDiv.innerHTML = "⚠️ Informe a <b>distância</b> e seu <b>custo por km</b> no campo acima.";
+                    return;
+                }
+
+                const categorias = [
+                    { nome: "⚠️ Margem baixa", min: custoPorKm * 1.01, max: custoPorKm * 1.15 },
+                    { nome: "🙂 Bom", min: custoPorKm * 1.16, max: custoPorKm * 1.50 },
+                    { nome: "✅ Muito bom", min: custoPorKm * 1.51, max: custoPorKm * 2.00 },
+                    { nome: "🚀 Excelente", min: custoPorKm * 2.01, max: null }
